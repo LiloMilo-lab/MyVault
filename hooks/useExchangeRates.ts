@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isCompleteRates } from "@/lib/currency/validateRates";
 import { DEFAULT_EXCHANGE_RATES } from "@/lib/currency/defaultExchangeRates";
 
 const CACHE_KEY = "exchangeRates";
@@ -35,7 +36,7 @@ export function useExchangeRates() {
         try {
           cached = JSON.parse(stored) as CachedExchangeRates;
 
-          if (cached?.rates) {
+          if (cached && isCompleteRates(cached.rates) && Number.isFinite(Date.parse(cached.updatedAt))) {
             setRates(cached.rates);
             setUpdatedAt(cached.updatedAt);
 
@@ -43,7 +44,7 @@ export function useExchangeRates() {
               Date.now() -
               new Date(cached.updatedAt).getTime();
 
-            if (cacheAge < CACHE_DURATION) {
+            if (cacheAge >= 0 && cacheAge < CACHE_DURATION) {
               setStatus("cached");
               return;
             }
@@ -92,6 +93,10 @@ export function useExchangeRates() {
             );
         }
 
+        if (!isCompleteRates(liveRates)) {
+          throw new Error("Incomplete exchange rate response");
+        }
+
         const now = new Date().toISOString();
 
         localStorage.setItem(
@@ -106,7 +111,7 @@ export function useExchangeRates() {
         setUpdatedAt(now);
         setStatus("live");
       } catch {
-        if (cached?.rates) {
+        if (cached && isCompleteRates(cached.rates) && Number.isFinite(Date.parse(cached.updatedAt))) {
           setRates(cached.rates);
           setUpdatedAt(cached.updatedAt);
           setStatus("cached");

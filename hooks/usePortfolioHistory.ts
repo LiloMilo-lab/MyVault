@@ -1,80 +1,17 @@
 import { useEffect, useState } from "react";
+import { readPortfolioHistory, writePortfolioSnapshot, type PortfolioHistory } from "@/lib/portfolio/history";
+export type { PortfolioHistory } from "@/lib/portfolio/history";
 
-export type PortfolioHistory = {
-  date: string;
-  value: number;
-};
-
-export function usePortfolioHistory(
-  totalAssetValue: number
-) {
-    const [history, setHistory] =
-        useState<PortfolioHistory[]>([]);
-
-    const [loaded, setLoaded] =
-        useState(false);
-
+export function usePortfolioHistory(totalAssetValue: number, assetsLoaded = true) {
+  const [history, setHistory] = useState<PortfolioHistory[]>([]);
   useEffect(() => {
-    const saved =
-      localStorage.getItem(
-        "portfolio-history"
-      );
-
-    if (saved) {
-        setHistory(JSON.parse(saved));
+    if (!assetsLoaded) return;
+    try {
+      // Preserve the previous behavior of not recording an empty portfolio.
+      setHistory(totalAssetValue === 0 ? readPortfolioHistory() : writePortfolioSnapshot(totalAssetValue));
+    } catch (error) {
+      console.error("Portfolio history could not be read or saved:", error);
     }
-
-    setLoaded(true);
-  }, []);
-
-  useEffect(() => {
-    if (!loaded) return;
-    if (totalAssetValue === 0) return;
-
-    const today = new Date()
-      .toISOString()
-      .split("T")[0];
-
-    setHistory((prev) => {
-      const last =
-        prev[prev.length - 1];
-
-      if (
-        last &&
-        last.date === today
-      ) {
-        const updated = [
-          ...prev.slice(0, -1),
-          {
-            date: today,
-            value: totalAssetValue,
-          },
-        ];
-
-        localStorage.setItem(
-          "portfolio-history",
-          JSON.stringify(updated)
-        );
-
-        return updated;
-      }
-
-      const updated = [
-        ...prev,
-        {
-          date: today,
-          value: totalAssetValue,
-        },
-      ];
-
-      localStorage.setItem(
-        "portfolio-history",
-        JSON.stringify(updated)
-      );
-
-      return updated;
-    });
-  }, [loaded, totalAssetValue]);
-
+  }, [totalAssetValue, assetsLoaded]);
   return history;
 }

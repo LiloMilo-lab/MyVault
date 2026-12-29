@@ -10,6 +10,7 @@ export function useAccounts() {
 
     const {
         transactions,
+        mounted: transactionsMounted,
     } = useTransactions();
 
     const { rates } = useExchangeRates();
@@ -45,7 +46,7 @@ export function useAccounts() {
   }, []);
 
     useEffect(() => {
-        if (!mounted) return;
+        if (!mounted || !transactionsMounted) return;
 
         setAccounts((previousAccounts) =>
             calculateAccountBalances(
@@ -54,7 +55,7 @@ export function useAccounts() {
                 rates
             )
         );
-    }, [transactions, rates, mounted]);
+    }, [transactions, rates, mounted, transactionsMounted]);
 
   useEffect(() => {
     if (!mounted) return;

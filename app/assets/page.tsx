@@ -28,6 +28,7 @@ const {
     assets,
     setAssets,
     totalAssetValue,
+    mounted: assetsLoaded,
 } = useAssets();
 
 const {
@@ -38,7 +39,8 @@ const {
 
 const history =
   usePortfolioHistory(
-    totalAssetValue
+    totalAssetValue,
+    assetsLoaded
   );
   
   const [isOpen, setIsOpen] = useState(false);

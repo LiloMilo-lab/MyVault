@@ -17,39 +17,18 @@ export function useAssets() {
 
     const saved = localStorage.getItem("assets");
 
-    if (saved) {
-
+    if (saved !== null) {
       const parsed: Asset[] = JSON.parse(saved);
-
-
-      if (parsed.length > 0) {
-        
-        setAssets(parsed);
-
-      } else {
-
-        setAssets([
-          {
-            id: 1,
-            name: "Gold",
-            type: "Gold",
-            value: 250000,
-          },
-        ]);
-
-      }
-
+      setAssets(parsed);
     } else {
-
       setAssets([
         {
-          id:1,
+          id: 1,
           name: "Gold",
           type: "Gold",
           value: 250000,
         },
       ]);
-
     }
 
     setMounted(true);
@@ -76,6 +55,7 @@ export function useAssets() {
     assets,
     setAssets,
     totalAssetValue,
+    mounted,
   };
 
 }

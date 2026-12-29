@@ -1,41 +1,6 @@
-export function savePortfolioHistory(
-  value: number
-) {
-  const saved =
-    localStorage.getItem(
-      "portfolioHistory"
-    );
+import { writePortfolioSnapshot } from "./history";
 
-  const history = saved
-    ? JSON.parse(saved)
-    : [];
-
-  const today =
-    new Date()
-      .toISOString()
-      .split("T")[0];
-
-  const todayIndex =
-    history.findIndex(
-      (item: any) =>
-        item.date === today
-    );
-
-  if (todayIndex >= 0) {
-
-    history[todayIndex].value = value;
-
-  } else {
-
-    history.push({
-      date: today,
-      value,
-    });
-
-  }
-
-  localStorage.setItem(
-    "portfolioHistory",
-    JSON.stringify(history)
-  );
+// Compatibility wrapper for existing callers; use the same storage key everywhere.
+export function savePortfolioHistory(value: number) {
+  writePortfolioSnapshot(value);
 }
