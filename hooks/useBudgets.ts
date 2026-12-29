@@ -1,60 +1,11 @@
-import { useEffect, useState } from "react";
-
-import { Budget } from "@/types/budget";
-
-import {
-  loadFromStorage,
-  saveToStorage,
-} from "@/lib/storage";
-
-
+"use client";
+import type { Budget } from "@/types/budget";
+import { createCollection, isRecord, isFiniteNumber } from "@/lib/sharedCollection";
+function validBudget(row: unknown): row is Budget {
+  return isRecord(row) && isFiniteNumber(row.id) && typeof row.category === "string" && isFiniteNumber(row.limit);
+}
+const useBudgetCollection = createCollection<Budget>("budgets", [], validBudget);
 export function useBudgets() {
-
-  const [budgets, setBudgets] =
-    useState<Budget[]>([]);
-
-  const [mounted, setMounted] =
-    useState(false);
-
-
-  useEffect(() => {
-
-    const storedBudgets =
-      loadFromStorage<Budget[]>(
-        "budgets",
-        []
-      );
-
-    setBudgets(storedBudgets);
-
-    setMounted(true);
-
-  }, []);
-
-
-  useEffect(() => {
-
-    if (!mounted) return;
-
-    saveToStorage(
-      "budgets",
-      budgets
-    );
-
-  }, [
-    budgets,
-    mounted,
-  ]);
-
-
-  return {
-
-    budgets,
-
-    setBudgets,
-
-    mounted,
-
-  };
-
+  const { items: budgets, setItems: setBudgets, mounted } = useBudgetCollection();
+  return { budgets, setBudgets, mounted };
 }

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { calculateGoalsSummary } from "@/lib/goals/calculateGoalsSummary";
 import { formatCurrency } from "@/lib/format";
-import Sidebar from "@/components/layout/Sidebar";
+import Sidebar from "@/components/layout/sidebar";
 import Header from "@/components/layout/Header";
 
 import GoalCard from "@/components/goals/GoalCard";
@@ -143,15 +143,15 @@ export default function GoalsPage() {
 
 
   return (
-    <main className="flex min-h-screen bg-neutral-950">
+    <main className="vault-shell flex min-h-screen bg-neutral-950">
 
       <Sidebar />
 
-      <div className="flex flex-1 flex-col">
+      <div className="vault-content flex min-w-0 flex-1 flex-col">
 
         <Header />
 
-        <section className="flex-1 p-8">
+        <section className="vault-page flex-1 p-4 sm:p-6 lg:p-8">
 
           {/* HEADER */}
 

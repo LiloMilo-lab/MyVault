@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Sidebar from "@/components/layout/Sidebar";
+import Sidebar from "@/components/layout/sidebar";
 import Header from "@/components/layout/Header";
 import { createBackup, restoreBackup, validateBackup } from "@/lib/backup";
 
@@ -35,7 +35,7 @@ export default function SettingsPage() {
       window.location.reload();
     } catch (error) { setMessage(error instanceof Error ? error.message : "Restore failed."); }
   }
-  return <main className="flex min-h-screen bg-neutral-950"><Sidebar/><div className="flex flex-1 flex-col"><Header/><section className="flex-1 p-8 text-neutral-100">
+  return <main className="vault-shell flex min-h-screen bg-neutral-950"><Sidebar/><div className="vault-content flex min-w-0 flex-1 flex-col"><Header/><section className="vault-page flex-1 p-4 text-neutral-100 sm:p-6 lg:p-8">
     <h1 className="text-4xl font-bold">Settings</h1>
     <p className="mt-2 text-neutral-400">Manage your local MyVault data.</p>
     <div className="mt-8 max-w-2xl space-y-6">

@@ -48,7 +48,7 @@ export default function GoalCard({
     >
       {/* HEADER */}
 
-      <div className="flex items-start justify-between">
+      <div className="flex flex-wrap items-start justify-between gap-3">
 
         <div>
 
@@ -182,7 +182,7 @@ export default function GoalCard({
           Add Money
         </p>
 
-        <div className="mt-3 flex gap-3">
+        <div className="mt-3 flex flex-wrap gap-3">
 
           <input
             type="number"

@@ -14,12 +14,12 @@ export default function StatCard({
 }: StatCardProps) {
   return (
     <div className="
-        h-48
+        min-h-40 min-w-0
         rounded-2xl
         border
         border-neutral-800
         bg-neutral-900
-        p-8
+        p-5 sm:p-6
         transition-all
         duration-300
         hover:-translate-y-1
@@ -40,7 +40,7 @@ export default function StatCard({
 
         </div>
 
-        <h2 className="mt-4 text-3xl font-bold break-words tracking-tight text-white">
+        <h2 className="mt-4 text-2xl font-bold break-words sm:text-3xl tracking-tight text-white">
             {value}
         </h2>
 

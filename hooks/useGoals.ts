@@ -1,45 +1,12 @@
-import { useEffect, useState } from "react";
-
-import { Goal } from "@/types/goal";
-
-import {
-  loadFromStorage,
-  saveToStorage,
-} from "@/lib/storage";
-
+"use client";
+import type { Goal } from "@/types/goal";
+import { createCollection, isRecord, isFiniteNumber } from "@/lib/sharedCollection";
+function validGoal(row: unknown): row is Goal {
+  return isRecord(row) && isFiniteNumber(row.id) && typeof row.name === "string" &&
+    isFiniteNumber(row.targetAmount) && isFiniteNumber(row.currentAmount);
+}
+const useGoalCollection = createCollection<Goal>("goals", [], validGoal);
 export function useGoals() {
-  const [goals, setGoals] =
-    useState<Goal[]>([]);
-
-  const [mounted, setMounted] =
-    useState(false);
-
-  useEffect(() => {
-    const storedGoals =
-      loadFromStorage<Goal[]>(
-        "goals",
-        []
-      );
-
-    setGoals(storedGoals);
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-
-    saveToStorage(
-      "goals",
-      goals
-    );
-  }, [
-    goals,
-    mounted,
-  ]);
-
-  return {
-    goals,
-    setGoals,
-    mounted,
-  };
+  const { items: goals, setItems: setGoals, mounted } = useGoalCollection();
+  return { goals, setGoals, mounted };
 }

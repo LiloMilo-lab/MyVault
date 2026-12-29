@@ -62,10 +62,10 @@ export default function AssetList({
 
                     <div
                         key={asset.id}
-                        className="flex items-center justify-between rounded-xl bg-neutral-800 p-4"
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-neutral-800 p-4"
                     >
 
-                        <div className="flex items-center gap-3">
+                        <div className="flex min-w-0 items-center gap-3">
 
                         {(() => {
 
@@ -89,14 +89,14 @@ export default function AssetList({
 
                             <p className="text-sm text-neutral-500">
                             {asset.type} •{" "}
-                            {((asset.value / totalValue) * 100).toFixed(1)}%
+                            {(totalValue > 0 ? (asset.value / totalValue) * 100 : 0).toFixed(1)}%
                             </p>
 
                         </div>
 
                         </div>
 
-                        <div className="text-right">
+                        <div className="ml-auto text-right">
 
                         <p
                             className={`
@@ -121,14 +121,14 @@ export default function AssetList({
 
                             <button
                             onClick={() => editAsset(asset.id)}
-                            className="text-blue-400 transition hover:text-blue-300"
+                            aria-label={`Edit ${asset.name}`} className="rounded-lg p-2 text-blue-400 transition hover:bg-neutral-700 hover:text-blue-300"
                             >
                             <Pencil className="h-4 w-4" />
                             </button>
 
                             <button
                             onClick={() => deleteAsset(asset.id)}
-                            className="text-red-400 transition hover:text-red-300"
+                            aria-label={`Delete ${asset.name}`} className="rounded-lg p-2 text-red-400 transition hover:bg-neutral-700 hover:text-red-300"
                             >
                             <Trash2 className="h-4 w-4" />
                             </button>

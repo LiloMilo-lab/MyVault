@@ -15,7 +15,7 @@ import { calculateBudgetSummary } from "@/lib/budget/calculateBudgetSummary";
 import { calculateGoalsSummary } from "@/lib/goals/calculateGoalsSummary";
 
 import Header from "@/components/layout/Header";
-import Sidebar from "@/components/layout/Sidebar";
+import Sidebar from "@/components/layout/sidebar";
 import StatCard from "@/components/dashboard/StatCard";
 import { dashboardData } from "@/data/dashboard";
 import {
@@ -227,19 +227,19 @@ export default function Home() {
   if (!mounted) return null;
 
   return (
-    <main className="flex min-h-screen bg-neutral-950">
+    <main className="vault-shell flex min-h-screen bg-neutral-950">
 
       <Sidebar />
 
-      <div className="flex flex-1 flex-col">
+      <div className="vault-content flex min-w-0 flex-1 flex-col">
 
         <Header 
           alerts={alerts}
         />
 
-        <section className="flex-1 p-8">
+        <section className="vault-page flex-1 p-4 sm:p-6 lg:p-8">
 
-          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+          <div className="dashboard-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 lg:gap-6">
 
             <StatCard
               title="Cash"
@@ -320,7 +320,7 @@ export default function Home() {
                 border-neutral-800
                 bg-neutral-900
                 p-6
-                md:col-span-4
+                sm:col-span-2 lg:col-span-3
                 transition-all
                 duration-300
                 hover:-translate-y-1
@@ -331,7 +331,7 @@ export default function Home() {
                 Overview
               </h2>
 
-              <div className="mt-5 grid grid-cols-3 gap-6">
+              <div className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-6">
                 <div>
                   <p className="text-sm text-neutral-500">
                     Transactions
@@ -385,7 +385,7 @@ export default function Home() {
               </div>
             </div>
 
-            <div className="grid gap-6 lg:grid-cols-2 md:col-span-4">              
+            <div className="grid min-w-0 gap-6 lg:grid-cols-2 sm:col-span-2 lg:col-span-3">              
               <FinanceChart
                 income={income}
                 expense={expense}

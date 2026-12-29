@@ -37,7 +37,7 @@ export default function FinanceChart({
 
         <div className="mb-6">
 
-            <div className="mb-2 flex justify-between">
+            <div className="mb-2 flex flex-wrap justify-between gap-2">
 
                 <span>Income</span>
 
@@ -70,7 +70,7 @@ export default function FinanceChart({
 
             <div>
 
-                <div className="mb-2 flex justify-between">
+                <div className="mb-2 flex flex-wrap justify-between gap-2">
 
                     <span>Expense</span>
 

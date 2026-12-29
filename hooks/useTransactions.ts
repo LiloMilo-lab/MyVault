@@ -36,7 +36,8 @@ export function useTransactions() {
   const transactions = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [mounted, setMounted] = useState(false);
   useEffect(() => {
-    if (!loaded) read();
+    // Refresh on remount after changes made while this hook was unmounted.
+    read();
     setMounted(true);
     const onStorage = (event: StorageEvent) => {
       if (event.storageArea === localStorage && (event.key === "transactions" || event.key === null)) read();

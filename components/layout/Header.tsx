@@ -160,15 +160,7 @@ export default function Header({
   return (
 
     <header
-      className="
-        flex
-        items-center
-        justify-between
-        border-b
-        border-neutral-800
-        px-8
-        py-5
-      "
+      className="vault-header flex items-center justify-between gap-3 border-b border-neutral-800 px-4 py-4 sm:px-6 lg:px-8"
     >
 
       {/* PAGE TITLE */}
@@ -199,10 +191,12 @@ export default function Header({
 
         <div
           ref={notificationRef}
-          className="relative"
+          className="vault-notifications relative"
         >
 
           <button
+            aria-label="Notifications"
+            aria-expanded={isNotificationsOpen}
             onClick={() =>
               setIsNotificationsOpen(
                 (previous) => !previous
@@ -261,7 +255,7 @@ export default function Header({
                 right-0
                 top-14
                 z-50
-                w-96
+                w-80 max-w-[calc(100vw-2rem)]
                 rounded-2xl
                 border
                 border-neutral-800
@@ -427,7 +421,7 @@ export default function Header({
           "
         >
 
-          Offline Mode
+          Local mode
 
         </div>
 

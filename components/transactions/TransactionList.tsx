@@ -1,5 +1,6 @@
 import { formatCurrency } from "@/lib/format";
 import {Transaction} from "@/types/transaction";
+import Link from "next/link";
 import { ReceiptText } from "lucide-react";
 
 const categoryIcons = {
@@ -324,11 +325,12 @@ export default function TransactionList({
 
       <div className="mt-6 text-center">
 
-        <button
+        <Link
+          href="/transactions"
           className="text-sm font-semibold text-emerald-400 transition-all duration-300 hover:text-emerald-300 hover:translate-x-1"
         >
           View All Transactions →
-        </button>
+        </Link>
 
       </div>
 

@@ -157,18 +157,28 @@ export default function TransactionModal({
     setAssets,
   } = useAssets();
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previousOverflow; };
+  }, [isOpen]);
+
   if (!isOpen) return null;
 
   return (
     <div
-      className="fixed inset-0 flex items-center justify-center bg-black/60"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/70 p-3 sm:p-6"
       onClick={() => {
         setIsOpen(false);
         setEditingId(null);
       }}
     >
       <div
-        className="w-full max-w-md rounded-2xl border border-neutral-700 bg-neutral-900 p-6"
+        role="dialog"
+        aria-modal="true"
+        aria-label={editingId !== null ? "Edit Transaction" : "Add Transaction"}
+        className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-neutral-700 bg-neutral-900 p-4 shadow-2xl sm:max-h-[calc(100dvh-3rem)] sm:p-6"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between">

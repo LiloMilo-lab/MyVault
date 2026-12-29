@@ -1,5 +1,5 @@
 "use client";
-import Sidebar from "@/components/layout/Sidebar";
+import Sidebar from "@/components/layout/sidebar";
 import Header from "@/components/layout/Header";
 import AssetCard from "@/components/portfolio/AssetCard";
 import AssetList from "@/components/portfolio/AssetList";
@@ -101,15 +101,15 @@ const diversificationLabel =
     : "Poor";
     
   return (
-    <main className="flex min-h-screen bg-neutral-950">
+    <main className="vault-shell flex min-h-screen bg-neutral-950">
 
       <Sidebar />
 
-      <div className="flex flex-1 flex-col">
+      <div className="vault-content flex min-w-0 flex-1 flex-col">
 
         <Header />
 
-        <section className="flex-1 p-8">
+        <section className="vault-page flex-1 p-4 sm:p-6 lg:p-8">
 
             <div className="mb-8">
 
@@ -125,7 +125,7 @@ const diversificationLabel =
               
             </div>
 
-            <div className="grid gap-6 md:grid-cols-3">
+            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
 
                 <AssetCard
                   title="Net Worth"
@@ -153,7 +153,7 @@ const diversificationLabel =
                   }              
                   />
 
-                <div className="mt-6 grid gap-6 md:col-span-3 lg:grid-cols-2">
+                <div className="mt-6 grid gap-6 sm:col-span-2 xl:col-span-3 lg:grid-cols-2">
 
                     <AssetAllocation
                       assets={assets}
