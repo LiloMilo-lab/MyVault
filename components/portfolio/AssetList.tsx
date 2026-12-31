@@ -62,10 +62,10 @@ export default function AssetList({
 
                     <div
                         key={asset.id}
-                        className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-neutral-800 p-4"
+                        className="flex items-center justify-between rounded-xl bg-neutral-800 p-4"
                     >
 
-                        <div className="flex min-w-0 items-center gap-3">
+                        <div className="flex items-center gap-3">
 
                         {(() => {
 
@@ -91,12 +91,23 @@ export default function AssetList({
                             {asset.type} •{" "}
                             {(totalValue > 0 ? (asset.value / totalValue) * 100 : 0).toFixed(1)}%
                             </p>
+                            {["Stock", "Crypto", "Gold"].includes(asset.type) && asset.purchasePrice !== undefined && asset.quantity !== undefined && (() => {
+                              const cost = asset.purchasePrice * asset.quantity + (asset.purchaseFees ?? 0);
+                              const pnl = asset.value - cost;
+                              return <div className="text-xs text-neutral-400">
+                                <p>Cost: Rp{cost.toLocaleString("id-ID")}</p>
+                                <p>Unrealized P/L: Rp{pnl.toLocaleString("id-ID")}{cost > 0 ? ` (${(pnl / cost * 100).toFixed(2)}%)` : ""}</p>
+                                <p>Average buy price: Rp{asset.purchasePrice!.toLocaleString("id-ID", {maximumFractionDigits: 6})}</p>
+                                {asset.purchaseDate && <p>Purchase date: {asset.purchaseDate}</p>}
+                                {asset.purchases && <details><summary>Purchase history ({asset.purchases.length})</summary>{asset.purchases.map((p, i) => <p key={i}>{p.date || "Date unknown"} · {p.quantity.toLocaleString("id-ID")} × Rp{p.price.toLocaleString("id-ID")} · Fee Rp{p.fees.toLocaleString("id-ID")}</p>)}</details>}
+                              </div>;
+                            })()}
 
                         </div>
 
                         </div>
 
-                        <div className="ml-auto text-right">
+                        <div className="text-right">
 
                         <p
                             className={`
@@ -121,14 +132,14 @@ export default function AssetList({
 
                             <button
                             onClick={() => editAsset(asset.id)}
-                            aria-label={`Edit ${asset.name}`} className="rounded-lg p-2 text-blue-400 transition hover:bg-neutral-700 hover:text-blue-300"
+                            className="text-blue-400 transition hover:text-blue-300"
                             >
                             <Pencil className="h-4 w-4" />
                             </button>
 
                             <button
                             onClick={() => deleteAsset(asset.id)}
-                            aria-label={`Delete ${asset.name}`} className="rounded-lg p-2 text-red-400 transition hover:bg-neutral-700 hover:text-red-300"
+                            className="text-red-400 transition hover:text-red-300"
                             >
                             <Trash2 className="h-4 w-4" />
                             </button>

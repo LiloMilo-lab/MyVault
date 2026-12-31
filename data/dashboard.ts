@@ -6,7 +6,7 @@ export const dashboardData = {
 
   cash: {
     value: "Rp2.300.000",
-    change: "+2.1%",
+    change: "—",
   },
 
   investments: {

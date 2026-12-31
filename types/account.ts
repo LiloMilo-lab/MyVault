@@ -5,7 +5,8 @@ export type AccountType =
   | "Bank"
   | "E-Wallet"
   | "Crypto"
-  | "Investment";
+  | "Investment"
+  | "Stock";
 
 export type Account = {
   id: number;

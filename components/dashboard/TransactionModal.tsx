@@ -8,7 +8,7 @@ import {
   SUPPORTED_CURRENCIES,
 } from "@/types/currency";
 
-import { useAssets } from "@/hooks/useAssets";
+import FormattedAmountInput from "@/components/FormattedAmountInput";
 import { useAccounts } from "@/hooks/useAccounts";
 
 type TransactionModalProps = {
@@ -85,7 +85,7 @@ export default function TransactionModal({
       setCategory("General");
       setType("Income");
       setDate(new Date().toISOString().split("T")[0]);
-      setAccount("Cash");
+      setAccount(accounts[0]?.name ?? "");
       setCurrency("IDR");
       setNotes("");
     }
@@ -112,7 +112,7 @@ export default function TransactionModal({
   const handleSave = () => {
     const parsedAmount = Number(amount);
 
-    if (!amount || Number.isNaN(parsedAmount)) {
+    if (!amount || !Number.isFinite(parsedAmount) || parsedAmount <= 0 || !accounts.some(a => a.name === account)) {
       return;
     }
 
@@ -152,33 +152,19 @@ export default function TransactionModal({
     setIsOpen(false);
   };
 
-  const {
-    assets,
-    setAssets,
-  } = useAssets();
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => { document.body.style.overflow = previousOverflow; };
-  }, [isOpen]);
 
   if (!isOpen) return null;
 
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto bg-black/70 p-3 sm:p-6"
+      className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-black/60 p-4"
       onClick={() => {
         setIsOpen(false);
         setEditingId(null);
       }}
     >
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={editingId !== null ? "Edit Transaction" : "Add Transaction"}
-        className="max-h-[calc(100dvh-1.5rem)] w-full max-w-md overflow-y-auto rounded-2xl border border-neutral-700 bg-neutral-900 p-4 shadow-2xl sm:max-h-[calc(100dvh-3rem)] sm:p-6"
+        className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-neutral-700 bg-neutral-900 p-6"
         onClick={(event) => event.stopPropagation()}
       >
         <div className="flex items-center justify-between">
@@ -211,10 +197,9 @@ export default function TransactionModal({
               Amount
             </label>
 
-            <input
-              type="number"
+            <FormattedAmountInput
               value={amount}
-              onChange={(e) => setAmount(e.target.value)}
+              onValueChange={setAmount}
               placeholder="0"
               className="w-full rounded-xl border border-neutral-700 bg-neutral-800 p-3 outline-none focus:border-emerald-500"
             />
@@ -321,6 +306,12 @@ export default function TransactionModal({
             <textarea
               value={notes}
               onChange={(e)=>setNotes(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+                  e.preventDefault();
+                  e.currentTarget.form?.requestSubmit();
+                }
+              }}
               rows={3}
               placeholder="Optional..."
               className="w-full rounded-xl border border-neutral-700 bg-neutral-800 p-3"
@@ -337,7 +328,7 @@ export default function TransactionModal({
                 setType("Income");
                 setDate(new Date().toISOString().split("T")[0]);
                 setNotes("");
-                setAccount("Cash");
+                setAccount(accounts[0]?.name ?? "");
                 setCurrency("IDR");
                 setEditingId(null);
                 setIsOpen(false);

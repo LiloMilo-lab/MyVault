@@ -5,7 +5,7 @@ import { convertToIDR } from "@/lib/currency/convertToIDR";
 export function useStatistics(
   transactions: Transaction[]
 ) {
-  const startingCash = 2300000;
+  const startingCash = 0;
 
   const { rates } = useExchangeRates();
 

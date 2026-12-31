@@ -8,7 +8,7 @@ import { useAssets } from "@/hooks/useAssets";
 import { useAccounts } from "@/hooks/useAccounts";
 
 import { formatCurrency } from "@/lib/format";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import AssetModal from "@/components/portfolio/AssetModal";
 
 import { calculateNetWorth } from "@/lib/portfolio/calculateNetWorth";
@@ -43,6 +43,34 @@ const history =
     assetsLoaded
   );
   
+  // Refresh only explicitly tracked IDX holdings while this page is open.
+  useEffect(() => {
+    if (!assetsLoaded) return;
+    let cancelled = false;
+    let running = false;
+    async function refresh() {
+      if (running) return;
+      running = true;
+      try {
+        const tracked = assets.filter(a => a.type === "Stock" && a.ticker && a.quantity && a.quantity > 0);
+        for (const asset of tracked) {
+          if (cancelled) break;
+          try {
+            const res = await fetch(`/api/stock-quote?symbol=${encodeURIComponent(asset.ticker!)}`, { cache: "no-store" });
+            if (!res.ok) continue;
+            const quote = await res.json();
+            if (cancelled || typeof quote.price !== "number" || !Number.isFinite(quote.price) || quote.price <= 0) continue;
+            const value = Math.round(quote.price * asset.quantity!);
+            if (value === asset.value) continue;
+            setAssets(prev => prev.map(a => a.id === asset.id && a.ticker === asset.ticker && a.quantity === asset.quantity && a.value === asset.value
+              ? { ...a, value, quoteAt: quote.timestamp } : a));
+          } catch { /* Keep last saved value if provider is unavailable. */ }
+        }
+      } finally { running = false; }
+    }
+    const timer = window.setInterval(refresh, 60000);
+    return () => { cancelled = true; window.clearInterval(timer); };
+  }, [assets, assetsLoaded, setAssets]);
   const [isOpen, setIsOpen] = useState(false);
   const [editingId, setEditingId] =
     useState<number | null>(null);
@@ -63,6 +91,12 @@ const history =
 
   }
   
+  const today = new Date().toISOString().slice(0, 10);
+  const previous = history.filter(h => h.date < today).at(-1);
+  const portfolioChange = previous && previous.value > 0
+    ? `${((totalAssetValue - previous.value) / previous.value * 100).toFixed(1)}% vs previous snapshot`
+    : "No previous snapshot";
+
   const averageAsset =
     calculateAverageAsset(assets);
 
@@ -101,15 +135,15 @@ const diversificationLabel =
     : "Poor";
     
   return (
-    <main className="vault-shell flex min-h-screen bg-neutral-950">
+    <main className="flex min-h-screen bg-neutral-950">
 
       <Sidebar />
 
-      <div className="vault-content flex min-w-0 flex-1 flex-col">
+      <div className="flex flex-1 flex-col">
 
         <Header />
 
-        <section className="vault-page flex-1 p-4 sm:p-6 lg:p-8">
+        <section className="flex-1 p-8">
 
             <div className="mb-8">
 
@@ -125,12 +159,12 @@ const diversificationLabel =
               
             </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="grid gap-6 md:grid-cols-3">
 
                 <AssetCard
                   title="Net Worth"
                   value={formatCurrency(netWorth)}
-                  change="+12.5%"
+                  change={portfolioChange}
                 />
 
                 <AssetCard
@@ -153,7 +187,7 @@ const diversificationLabel =
                   }              
                   />
 
-                <div className="mt-6 grid gap-6 sm:col-span-2 xl:col-span-3 lg:grid-cols-2">
+                <div className="mt-6 grid gap-6 md:col-span-3 lg:grid-cols-2">
 
                     <AssetAllocation
                       assets={assets}

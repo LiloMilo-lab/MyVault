@@ -6,7 +6,8 @@ import {
   DEFAULT_CURRENCY,
   SUPPORTED_CURRENCIES,
 } from "@/types/currency";
-import { useState } from "react";
+import { useState, useRef, useLayoutEffect } from "react";
+import { useTransactions } from "@/hooks/useTransactions";
 import { useExchangeRates } from "@/hooks/useExchangeRates";
 
 type AccountSummaryProps = {
@@ -21,7 +22,53 @@ export default function AccountSummary({
   accounts,
   setAccounts,
 }: AccountSummaryProps) {
+  const { transactions, setTransactions, mounted: transactionsLoaded } = useTransactions();
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [editName, setEditName] = useState("");
+  const [error, setError] = useState("");
   const [name, setName] = useState("");
+  function renameAccount(id: number) {
+    const account = accounts.find(a => a.id === id);
+    const next = editName.trim();
+    if (!account || !next || !transactionsLoaded) return;
+    if (accounts.some(a => a.id !== id && a.name.toLowerCase() === next.toLowerCase())) { setError("Account name already exists."); return; }
+    if (next !== account.name) {
+      setTransactions(prev => prev.map(t => t.account === account.name ? { ...t, account: next } : t));
+      setAccounts(prev => prev.map(a => a.id === id ? { ...a, name: next } : a));
+    }
+    setEditingId(null); setError("");
+  }
+  const [dragId, setDragId] = useState<number | null>(null);
+  const dragRef = useRef<number | null>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const positions = useRef(new Map<number, number>());
+  useLayoutEffect(() => {
+    const next = new Map<number, number>();
+    listRef.current?.querySelectorAll<HTMLElement>("[data-account-id]").forEach(el => {
+      const id = Number(el.dataset.accountId), top = el.getBoundingClientRect().top;
+      const old = positions.current.get(id);
+      if (old !== undefined && old !== top && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        el.animate([{ transform: `translateY(${old - top}px)` }, { transform: "translateY(0)" }], { duration: 180, easing: "ease-out" });
+      }
+      next.set(id, top);
+    });
+    positions.current = next;
+  }, [accounts]);
+  function reorderAccount(from: number, to: number) {
+    if (from === to) return;
+    setAccounts(prev => {
+      const i = prev.findIndex(a => a.id === from), j = prev.findIndex(a => a.id === to);
+      if (i < 0 || j < 0) return prev;
+      const next = [...prev]; const [item] = next.splice(i, 1); next.splice(j, 0, item); return next;
+    });
+  }
+  function moveAccount(id: number, offset: number) {
+    setAccounts(prev => {
+      const i = prev.findIndex(a => a.id === id), j = i + offset;
+      if (i < 0 || j < 0 || j >= prev.length) return prev;
+      const next = [...prev]; [next[i], next[j]] = [next[j], next[i]]; return next;
+    });
+  }
 
   const [type, setType] =
     useState<Account["type"]>("Bank");
@@ -31,7 +78,7 @@ export default function AccountSummary({
   const addAccount = () => {
     const trimmedName = name.trim();
 
-    if (!trimmedName) return;
+    if (!trimmedName) { setError("Enter an account name."); return; }
 
     const alreadyExists = accounts.some(
       (account) =>
@@ -39,7 +86,8 @@ export default function AccountSummary({
         trimmedName.toLowerCase()
     );
 
-    if (alreadyExists) return;
+    if (alreadyExists) { setError("Account name already exists."); return; }
+    setError("");
 
     const newAccount: Account = {
       id: Date.now(),
@@ -80,10 +128,11 @@ export default function AccountSummary({
         💳 Accounts
       </h2>
 
-      <div className="mt-6 space-y-4">
-        {accounts.map((account) => (
+      <div ref={listRef} className="mt-6 space-y-4">
+        {accounts.map((account, index) => (
           <div
             key={account.id}
+            data-account-id={account.id}
             className="
               flex
               items-center
@@ -95,9 +144,40 @@ export default function AccountSummary({
             "
           >
             <div>
-              <p className="font-semibold">
-                {account.name}
-              </p>
+              {editingId === account.id ? (
+                <div className="flex flex-wrap gap-2">
+                  <input aria-label="New account name" value={editName} onChange={e => setEditName(e.target.value)} className="rounded bg-neutral-800 p-2" />
+                  <button onClick={() => renameAccount(account.id)}>Save</button>
+                  <button onClick={() => { setEditingId(null); setError(""); }}>Cancel</button>
+                  {error && <p role="alert">{error}</p>}
+                </div>
+              ) : <p className="font-semibold">{account.name}</p>}
+              <p className="text-xs text-neutral-400">{account.type}</p>
+              <div className="mt-2 flex gap-3 text-sm">
+                <button type="button" aria-label={`Drag ${account.name} to reorder; use arrow buttons for keyboard`} title="Hold and drag to reorder" className="cursor-grab touch-none select-none rounded px-2 active:cursor-grabbing" style={{ opacity: dragId === account.id ? 0.5 : 1 }}
+                  onPointerDown={e => { if (e.button !== 0) return; dragRef.current = account.id; setDragId(account.id); e.currentTarget.setPointerCapture(e.pointerId); }}
+                  onPointerMove={e => {
+                    if (dragRef.current === null) return;
+                    const target = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>("[data-account-id]");
+                    if (target && listRef.current?.contains(target)) reorderAccount(dragRef.current, Number(target.dataset.accountId));
+                  }}
+                  onPointerUp={() => { dragRef.current = null; setDragId(null); }}
+                  onPointerCancel={() => { dragRef.current = null; setDragId(null); }}
+                  onLostPointerCapture={() => { dragRef.current = null; setDragId(null); }}>⠿</button>
+                <button disabled={index === 0} onClick={() => moveAccount(account.id, -1)} aria-label={`Move ${account.name} up`} className="disabled:opacity-30">↑</button>
+                <button disabled={index === accounts.length - 1} onClick={() => moveAccount(account.id, 1)} aria-label={`Move ${account.name} down`} className="disabled:opacity-30">↓</button>
+                <button onClick={() => { setEditingId(account.id); setEditName(account.name); setError(""); }}>Rename</button>
+                <button className="text-red-400" onClick={() => {
+                  if (!transactionsLoaded) return;
+                  if (transactions.some(t => t.account === account.name)) {
+                    window.alert("This account has transactions. Move or delete its transactions first."); return;
+                  }
+                  if (window.confirm(`Delete account ${account.name}?`)) {
+                    setAccounts(prev => prev.filter(a => a.id !== account.id));
+                    if (editingId === account.id) setEditingId(null);
+                  }
+                }}>Delete</button>
+              </div>
 
               <p className="text-sm text-neutral-500">
                 {account.currency}
@@ -183,6 +263,7 @@ export default function AccountSummary({
             <option value="Crypto">
               Crypto
             </option>
+            <option value="Stock">Stock</option>
             <option value="Investment">
               Investment
             </option>
@@ -210,6 +291,7 @@ export default function AccountSummary({
 
         </div>
 
+        {editingId === null && error && <p role="alert">{error}</p>}
         <button
           onClick={addAccount}
           className="
