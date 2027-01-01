@@ -23,6 +23,7 @@ export default function PurchaseHistory({asset, setAssets, onClose}: Props) {
     commit(rows.map((r,i)=>i===index?{quantity:q,price:p,fees:f,date:date||undefined}:r));
   }
   if(!rows.length) return null;
+  if(asset.linkedPurchase) return <section className="mb-5 rounded-xl border border-neutral-700 p-3"><h3 className="font-semibold">Purchase history</h3>{rows.map((p,i)=><p key={i} className="text-sm">{p.date || "Date unknown"} · {p.quantity} × Rp{p.price.toLocaleString("id-ID")} · Fee Rp{p.fees.toLocaleString("id-ID")}</p>)}<p className="text-xs text-neutral-400">Linked purchases are read-only to keep cash and assets consistent.</p></section>;
   return <section className="mb-5 rounded-xl border border-neutral-700 p-3 space-y-2">
     <h3 className="font-semibold">Purchase history</h3>
     {rows.map((p,i)=><div key={i} className="border-t border-neutral-700 pt-2 text-sm">

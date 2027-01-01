@@ -46,10 +46,12 @@ import { calculateExpenseByCategory } from "@/lib/analytics/calculateExpenseByCa
 import { calculateFinancialHealth } from "@/lib/analytics/calculateFinancialHealth";
 import { calculateInsight } from "@/lib/analytics/calculateInsight";
 
+import { useAssets } from "@/hooks/useAssets";
 import { useExchangeRates } from "@/hooks/useExchangeRates";
 import { convertTransactionsToIDR } from "@/lib/currency/convertTransactionsToIDR";
 
 export default function Home() {
+  const { totalAssetValue } = useAssets();
   const [isOpen, setIsOpen] = useState(false);
   const {
     transactions,
@@ -155,6 +157,7 @@ export default function Home() {
   >("All");
   
   const deleteTransaction = (id: number) => {
+    if (transactions.find(t => t.id === id)?.type === "Investment") { window.alert("Linked asset purchase cannot be deleted independently."); return; }
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this transaction?"
     );
@@ -239,6 +242,13 @@ export default function Home() {
         <section className="flex-1 p-8">
 
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+
+            <StatCard
+              title="Net Worth"
+              value={formatCurrency(cash + totalAssetValue)}
+              change="Cash + assets (no liabilities)"
+              icon={WalletCards}
+            />
 
             <StatCard
               title="Cash"

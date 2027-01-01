@@ -1,7 +1,7 @@
 "use client";
 import { useCallback, useEffect, useState, useSyncExternalStore, type Dispatch, type SetStateAction } from "react";
 export type Purchase = { quantity: number; price: number; fees: number; date?: string };
-export type Asset = { id: number; name: string; type: string; value: number; notes?: string; ticker?: string; quantity?: number; quoteAt?: string; purchasePrice?: number; purchaseDate?: string; purchaseFees?: number; purchases?: Purchase[] };
+export type Asset = { id: number; name: string; type: string; value: number; notes?: string; ticker?: string; quantity?: number; quoteAt?: string; purchasePrice?: number; purchaseDate?: string; purchaseFees?: number; purchases?: Purchase[]; linkedPurchase?: boolean };
 const empty: Asset[] = [];
 let snapshot: Asset[] = empty;
 let loaded = false, blocked = false;

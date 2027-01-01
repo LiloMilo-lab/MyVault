@@ -22,7 +22,7 @@ export function calculateAccountBalances(
         rates
       );
 
-      if (transaction.type === "Income") {
+      if (transaction.type === "Income" || transaction.type === "Opening") {
         balance += transactionAmount;
       } else {
         balance -= transactionAmount;

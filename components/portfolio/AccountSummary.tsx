@@ -32,6 +32,7 @@ export default function AccountSummary({
     const next = editName.trim();
     if (!account || !next || !transactionsLoaded) return;
     if (accounts.some(a => a.id !== id && a.name.toLowerCase() === next.toLowerCase())) { setError("Account name already exists."); return; }
+    if (next !== account.name && transactions.some(t => t.account === account.name && t.type === "Investment")) { setError("Account has linked purchases; rename is disabled."); return; }
     if (next !== account.name) {
       setTransactions(prev => prev.map(t => t.account === account.name ? { ...t, account: next } : t));
       setAccounts(prev => prev.map(a => a.id === id ? { ...a, name: next } : a));

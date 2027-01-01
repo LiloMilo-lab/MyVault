@@ -12,6 +12,7 @@ export function calculateTransactionTrend(
   > = {};
 
   transactions.forEach((transaction) => {
+    if (transaction.type !== "Income" && transaction.type !== "Expense") return;
     const date = transaction.date;
 
     if (!grouped[date]) {

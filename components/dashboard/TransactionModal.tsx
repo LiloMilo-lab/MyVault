@@ -44,7 +44,7 @@ export default function TransactionModal({
   ];
 
   const [category, setCategory] = useState("General");
-  const [type, setType] = useState<"Income" | "Expense">("Income");
+  const [type, setType] = useState<"Income" | "Expense" | "Opening">("Income");
   const [date, setDate] = useState("");
   const [notes, setNotes] = useState("");
   const [account, setAccount] = useState("Cash");
@@ -74,6 +74,7 @@ export default function TransactionModal({
 
       setAmount(transaction.amount.toString());
       setCategory(transaction.category);
+      if (transaction.type === "Investment") { setIsOpen(false); setEditingId(null); return; }
       setType(transaction.type);
       setDate(transaction.date);
 
@@ -134,7 +135,7 @@ export default function TransactionModal({
         )
       );
     } else {
-      const newTransaction = {
+      const newTransaction: Transaction = {
       id: Date.now(),
       amount: parsedAmount,
       category,
@@ -231,15 +232,17 @@ export default function TransactionModal({
               <select
                   value={type}
                   onChange={(e) => 
-                      setType(e.target.value as "Income" | "Expense")
+                      setType(e.target.value as "Income" | "Expense" | "Opening")
                   }
                   className="w-full rounded-xl border border-neutral-700 bg-neutral-800 p-3"
               >
                 <option>Income</option>
                 <option>Expense</option>
+                <option value="Opening">Opening Balance</option>
               </select>
           </div>
 
+          {type === "Opening" && <p className="mt-2 text-xs text-neutral-400">Starting cash only; excluded from income and expense. Edit an old salary entry only if it represents starting cash.</p>}
           <select
             value={account}
             onChange={(e) =>

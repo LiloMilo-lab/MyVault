@@ -16,7 +16,7 @@ function validRow(key: DataKey, row: unknown): boolean {
   if (!(finite(row.id) || typeof row.id === "string")) return false;
   switch (key) {
     case "assets": return typeof row.name === "string" && finite(row.value);
-    case "transactions": return finite(row.amount) && typeof row.date === "string" && typeof row.category === "string" && (row.type === "Income" || row.type === "Expense");
+    case "transactions": return finite(row.amount) && typeof row.date === "string" && typeof row.category === "string" && (row.type === "Income" || row.type === "Expense" || row.type === "Opening" || row.type === "Investment");
     case "accounts": return typeof row.name === "string" && finite(row.balance);
     case "budgets": return typeof row.category === "string" && finite(row.limit);
     case "goals": return typeof row.name === "string" && finite(row.targetAmount) && finite(row.currentAmount);

@@ -243,7 +243,7 @@ export default function TransactionList({
               className={`flex items-start justify-between gap-4 rounded-xl border p-4 transition-all duration-300 transition hover:scale-[1.01] ${
                 transaction.type === "Income"
                   ? "border-emerald-700 bg-neutral-800"
-                  : "border-red-700 bg-neutral-800"
+                  : transaction.type === "Expense" ? "border-red-700 bg-neutral-800" : "border-sky-700 bg-neutral-800"
               }`}
             >  
               <div>
@@ -284,10 +284,10 @@ export default function TransactionList({
                     className={`font-bold whitespace-nowrap ${
                       transaction.type === "Income"
                         ? "font-bold text-green-400"
-                        : "font-bold text-red-400"
+                        : transaction.type === "Expense" ? "font-bold text-red-400" : "font-bold text-sky-400"
                     }`}
                   >
-                    {transaction.type === "Income" ? "+" : "-"}
+                    {transaction.type === "Income" || transaction.type === "Opening" ? "+" : "-"}
                     {formatCurrency(transaction.amount)}
                   </p>
 

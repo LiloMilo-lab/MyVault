@@ -91,12 +91,13 @@ export default function AssetList({
                             {asset.type} •{" "}
                             {(totalValue > 0 ? (asset.value / totalValue) * 100 : 0).toFixed(1)}%
                             </p>
+                            {asset.type === "Gold" && asset.quantity !== undefined && asset.purchasePrice === undefined && <p className="text-xs text-neutral-400">{asset.quantity.toLocaleString("id-ID", {maximumFractionDigits: 8})} g · Cost unknown; P/L unavailable</p>}
                             {["Stock", "Crypto", "Gold"].includes(asset.type) && asset.purchasePrice !== undefined && asset.quantity !== undefined && (() => {
                               const cost = asset.purchasePrice * asset.quantity + (asset.purchaseFees ?? 0);
                               const pnl = asset.value - cost;
                               return <div className="text-xs text-neutral-400">
                                 <p>Cost: Rp{cost.toLocaleString("id-ID")}</p>
-                                <p>Unrealized P/L: Rp{pnl.toLocaleString("id-ID")}{cost > 0 ? ` (${(pnl / cost * 100).toFixed(2)}%)` : ""}</p>
+                                <p className={`font-semibold ${pnl > 0 ? "text-emerald-400" : pnl < 0 ? "text-red-400" : "text-neutral-400"}`}>Unrealized P/L: {pnl > 0 ? "+" : pnl < 0 ? "−" : ""}Rp{Math.abs(pnl).toLocaleString("id-ID")}{cost > 0 ? ` (${(pnl / cost * 100).toFixed(2)}%)` : ""}</p>
                                 <p>Average buy price: Rp{asset.purchasePrice!.toLocaleString("id-ID", {maximumFractionDigits: 6})}</p>
                                 {asset.purchaseDate && <p>Purchase date: {asset.purchaseDate}</p>}
                                 {asset.purchases && <details><summary>Purchase history ({asset.purchases.length})</summary>{asset.purchases.map((p, i) => <p key={i}>{p.date || "Date unknown"} · {p.quantity.toLocaleString("id-ID")} × Rp{p.price.toLocaleString("id-ID")} · Fee Rp{p.fees.toLocaleString("id-ID")}</p>)}</details>}

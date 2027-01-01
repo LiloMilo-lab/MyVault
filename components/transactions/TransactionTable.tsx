@@ -197,7 +197,7 @@ export default function TransactionTable({
                                             ${
                                                 transaction.type === "Income"
                                                     ? "bg-green-500/20 text-green-400"
-                                                    : "bg-red-500/20 text-red-400"
+                                                    : transaction.type === "Expense" ? "bg-red-500/20 text-red-400" : "bg-sky-500/20 text-sky-400"
                                             }
                                         `}
                                     >
@@ -213,7 +213,7 @@ export default function TransactionTable({
                                         ${
                                         transaction.type === "Income"
                                             ? "text-green-400"
-                                            : "text-red-400"
+                                            : transaction.type === "Expense" ? "text-red-400" : "text-sky-400"
                                         }
                                     `}
                                     >

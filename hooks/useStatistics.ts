@@ -45,7 +45,7 @@ export function useStatistics(
           rates
         );
 
-        return transaction.type === "Income"
+        return transaction.type === "Income" || transaction.type === "Opening"
           ? total + amountInIDR
           : total - amountInIDR;
       },

@@ -76,7 +76,9 @@ const history =
     useState<number | null>(null);
   
   function deleteAsset(id: number) {
+    if (assets.find(a => a.id === id)?.linkedPurchase) { window.alert("This position contains linked purchases. Deletion is disabled to avoid losing the cash record."); return; }
 
+    if (assets.find(a => a.id === id)?.linkedPurchase) { window.alert("This asset has linked cash purchases and cannot be deleted here."); return; }
     setAssets((prev) =>
       prev.filter((asset) => asset.id !== id)
     );
@@ -162,7 +164,7 @@ const diversificationLabel =
             <div className="grid gap-6 md:grid-cols-3">
 
                 <AssetCard
-                  title="Net Worth"
+                  title="Total Assets"
                   value={formatCurrency(netWorth)}
                   change={portfolioChange}
                 />

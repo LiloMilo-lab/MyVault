@@ -25,6 +25,7 @@ import * as XLSX from "xlsx";
 export default function TransactionsPage() {
 
   function editTransaction(id: number) {
+    if (transactions.find(t => t.id === id)?.type === "Investment") { window.alert("Linked asset purchase is read-only."); return; }
 
     setEditingId(id);
 
@@ -83,6 +84,7 @@ export default function TransactionsPage() {
       useState(false);
 
   const deleteTransaction = (id: number) => {
+    if (transactions.find(t => t.id === id)?.type === "Investment") { window.alert("Linked asset purchase cannot be deleted independently."); return; }
     const confirmDelete = window.confirm(
       "Are you sure you want to delete this transaction?"
     );
@@ -518,6 +520,7 @@ if (!mounted) return null;
 
                     if (!confirmDelete) return;
 
+                    if (transactions.some(t => selectedTransactions.includes(t.id) && t.type === "Investment")) { window.alert("Linked asset purchases cannot be deleted independently."); return; }
                     const removed = transactions.filter(
                       transaction =>
                         selectedTransactions.includes(transaction.id)

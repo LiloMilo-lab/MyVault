@@ -21,7 +21,7 @@ function read() {
     if (raw === null) snapshot = EMPTY;
     else {
       const parsed: unknown = JSON.parse(raw);
-      if (!Array.isArray(parsed) || !parsed.every(t => t && typeof t === "object" && typeof t.amount === "number" && Number.isFinite(t.amount) && (t.type === "Income" || t.type === "Expense") && typeof t.date === "string" && typeof t.category === "string")) throw new Error("Invalid transaction data");
+      if (!Array.isArray(parsed) || !parsed.every(t => t && typeof t === "object" && typeof t.amount === "number" && Number.isFinite(t.amount) && (["Income", "Expense", "Opening", "Investment"].includes(t.type)) && typeof t.date === "string" && typeof t.category === "string")) throw new Error("Invalid transaction data");
       snapshot = parsed.map(t => ({ ...t, account: t.account ?? "Cash", currency: t.currency ?? "IDR", notes: t.notes ?? "" })) as Transaction[];
     }
     blocked = false;
@@ -48,6 +48,7 @@ export function useTransactions() {
   const setTransactions: Dispatch<SetStateAction<Transaction[]>> = useCallback((update) => {
     if (!loaded || blocked) { window.alert("Transactions could not be loaded. Changes were not saved. Keep your backup and reload."); return; }
     const next = typeof update === "function" ? update(snapshot) : update;
+    if (snapshot.some(t => t.type === "Investment" && !next.some(n => n.id === t.id && JSON.stringify(n) === JSON.stringify(t)))) { window.alert("Linked investment transactions cannot be edited or deleted here."); return; }
     try {
       localStorage.setItem("transactions", JSON.stringify(next));
       snapshot = next;
